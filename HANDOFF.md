@@ -27,8 +27,11 @@ at the start of its Tier 3 section says what is done and what is open.
 - **check() batch 1 pushed** (2026-12-09): aunit, parse_args, sdlada and ada_spawn (ahven already had one). The
   survey of all upstream test suites, ranked, is `ada-2026/check-survey-2026-12-09.md`.
 - **check() batch 3 pushed** (2026-12-09, remote HEADs checked): xdiff-ada, inotify-ada, ini_file_manager and
-  kazakov_simple_components (58 of its tests). Two kazakov tests fail upstream and are left out
-  (test_generic_maps, test_single_file_persistence); possibly worth reporting to Dmitry Kazakov.
+  kazakov_simple_components (58 of its tests).
+- **kazakov_simple_components 4.83-5 pushed** (2026-12-09, e67ad3d): the two tests left out of batch 3 found two
+  upstream bugs (a use-after-free in Generic_Discrete_Map, and Persistent.Single_File.Create never opening its file).
+  Both are patched, and check() runs 60 tests. The report for Dmitry Kazakov, unsent, is
+  `ada-2026/kazakov-upstream-report-draft.md`; drop the patches when a release fixes them.
 - **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
   chroot with the local fixed e3 packages. gnatformat, adasat, libadalang-tools and gnatdoc only gain check(). The
   other four also change their packages, three for bugs the tests found and one for the library audit below:
