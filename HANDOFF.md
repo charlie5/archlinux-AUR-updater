@@ -24,8 +24,24 @@ at the start of its Tier 3 section says what is done and what is open.
   - polyorb 26.2-7: enables `sphinxcontrib.bibtex` (new makedepend `python-sphinxcontrib-bibtex`), which upstream
     had disabled, and fixes the RT-CORBA chapter's include path.
   - ada-web-server 25.2.0-8: `|CLOSE_ONE_EXEC|` → `|CLOSE_ON_EXEC|` (upstream typo, still in AWS master).
-- **check() batch 1 pushed** (2026-12-09): aunit, parse_args and sdlada (ahven already had one). The survey of all
-  upstream test suites, ranked, is `ada-2026/check-survey-2026-12-09.md`.
+- **check() batch 1 pushed** (2026-12-09): aunit, parse_args, sdlada and ada_spawn (ahven already had one). The
+  survey of all upstream test suites, ranked, is `ada-2026/check-survey-2026-12-09.md`.
+- **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
+  chroot with the local fixed e3 packages. gnatformat, adasat, libadalang-tools and gnatdoc only gain check(). The
+  other four also change their packages, three for bugs the tests found and one for the library audit below:
+  - prettier-ada 27.0w-4: backports upstream ff02f3fa (freed memory in JSON label/separator texts) as the new file
+    `fix-json-label-and-separator-texts.patch`.
+  - templates_parser 27.0w-4: the static `libtemplates_parser.a` lacked `templates_parser-xml.o`. Upstream's docs
+    build re-archives the static library without `TP_XMLADA`, whose default is `Disabled`. build() now passes
+    `TP_XMLADA=Installed` and `ADAFLAGS` to `make build-doc`.
+  - lal-refactor 27.0w-5: the new file `fix-extract-variable-uninitialized-priority.patch` fixes an uninitialized
+    variable that made Extract Variable's answer depend on the stack. Unfixed upstream.
+  - gnatcoll-bindings 27.0w-6: gnatcoll-python no longer ships an unused 11 MB copy of Python's `libpython3.14.a`,
+    found by the library audit below.
+
+  The test copies are in `clean-chroot-test/tests/check-*`. At commit time, `git add` the two new patches by name.
+- **Library completeness audit done** (2026-12-09): `ada-2026/audit-ada-libs.py` over all 58 packages. Only the
+  templates_parser and gnatcoll-python findings above are real. See the review file's status table.
 - **Uncommitted, awaiting adoption** (both orphaned; adoption requests filed 2026-12-09 with
   `ssh aur@aur.archlinux.org adopt <pkg>`, which a Package Maintainer must grant):
   - python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`) drops the `e3/py.typed` that python-e3-core owns.
@@ -124,6 +140,8 @@ Nothing is failing. Open, in rough priority order:
 - **For the user to pass on:**
   - `ada-2026/ALS-note-for-tfl5034.md`: ALS's `lsp_client_glib` is built in dev mode.
   - `ada-2026/gnatcoll-bindings-upstream-issue-draft.md`: the refcount bug, which is still in AdaCore's master.
+  - `ada-2026/spawn-upstream-issue-draft.md`, `ada-2026/aws-upstream-issue-draft.md` and
+    `ada-2026/lal-refactor-upstream-issue-draft.md`.
   - Optionally, `openssl-4.patch` for AdaCore's AWS.
 
 ## 6. How to build and test
@@ -162,10 +180,10 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 
 1. **python-e3:** once the adoptions are granted, push both e3 packages. Then ask whether alire and inotify-ada go
    back into all-ada, and whether alire (tfl5034's) needs a note.
-2. **check() batch 2**, after the e3 packages are pushed (a python-e3-testsuite checkdepend breaks `makepkg -s` until
-   then): gnatformat, gnatcoll-bindings, prettier-ada, adasat, libadalang-tools, templates_parser, gnatdoc,
-   lal-refactor. See `ada-2026/check-survey-2026-12-09.md` for the commands and pitfalls.
-3. **The user passes on the two drafts** in section 5.
+2. **check() batch 2** (section 2), after the e3 packages are pushed, because a python-e3-testsuite checkdepend
+   breaks `makepkg -s` until then. Re-verify, show the user, and push with approval. See
+   `ada-2026/check-survey-2026-12-09.md` for the commands and pitfalls.
+3. **The user passes on the drafts** in section 5.
 4. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
 5. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
 
@@ -184,5 +202,8 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 - In check(), pass build()'s exact flags and scenario variables, or gprbuild recompiles the build-tree library and
   package() ships those objects. To prove it didn't, wrap build() and package() in a test copy and list library files
   newer than the end of build(). AUnit's plain `Test_Runner` exits 0 on failure; grep its summary.
+- A docs or examples build that compiles against the library can rebuild or re-archive it under a different
+  scenario. templates_parser's docs build dropped its XML unit from the static archive. Every `.ali` in a library directory
+  should have its `.o` in the `.a` beside it. `ada-2026/audit-ada-libs.py` checks that for every package.
 - Bash reads a running script from its file offset. Don't edit a script that is running; write a new file and
   `mv` it into place.
