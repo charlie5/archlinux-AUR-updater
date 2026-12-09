@@ -35,7 +35,11 @@ at the start of its Tier 3 section says what is done and what is open.
 - **sphinxcontrib-adadomain 26.1-3 pushed** (2026-12-09, 938d358): its new check() found that the extension
   aborted Sphinx on every Ada declaration with Docutils 0.23, and on subprograms without libadalang (upstream
   #10). Both are patched; libadalang stays optional (the user's choice). Drafts for upstream:
-  `ada-2026/adadomain-upstream-issue-draft.md`. Upstream's release/27.0 adds features but has both bugs.
+  `ada-2026/adadomain-upstream-issue-draft.md`.
+- **sphinxcontrib-adadomain 27.0-1 pushed** (2026-12-09, eafb100): the 12-07 sweep had missed AdaCore's
+  `release/27.0` branch. 27.0 renames `ada:generic_package` to `ada:generic-package` (no alias), and its wheel
+  shipped `sphinxcontrib/__init__.py` (a pkg_resources namespace over the shared directory), now patched out.
+  polyorb's fork is already release/27.0 plus the user's commits (pkgver still says 26.2).
 - **Harness:** the chroot build copies were deleted on 2026-12-09 (48 GB); `root`, the local repo and the
   staged packages remain, so batch 2 can be re-verified from `tests/check-*`.
 - **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
