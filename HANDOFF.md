@@ -30,8 +30,10 @@ at the start of its Tier 3 section says what is done and what is open.
   kazakov_simple_components (58 of its tests).
 - **kazakov_simple_components 4.83-5 pushed** (2026-12-09, e67ad3d): the two tests left out of batch 3 found two
   upstream bugs (a use-after-free in Generic_Discrete_Map, and Persistent.Single_File.Create never opening its file).
-  Both are patched, and check() runs 60 tests. The report for Dmitry Kazakov, unsent, is
-  `ada-2026/kazakov-upstream-report-draft.md`; drop the patches when a release fixes them.
+  Both are patched, and check() runs 60 tests. The user sent the report
+  (`ada-2026/kazakov-upstream-report-draft.md`) on 2026-12-10, and Dmitry plans a release soon (4.83 was still
+  current that day). When it lands: update pkgver, drop the patches and prepare() if they're fixed, and see
+  whether test_ieee_754 still needs -O0.
 - **sphinxcontrib-adadomain 26.1-3 pushed** (2026-12-09, 938d358): its new check() found that the extension
   aborted Sphinx on every Ada declaration with Docutils 0.23, and on subprograms without libadalang (upstream
   #10). Both are patched; libadalang stays optional (the user's choice). Drafts for upstream:
