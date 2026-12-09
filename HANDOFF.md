@@ -12,7 +12,15 @@ at the start of its Tier 3 section says what is done and what is open.
 
 ## 2. Current state
 
-- **Everything is pushed.** The only uncommitted repo is `core/spark2014-broken`, the user's work in progress. Also
+- **The makepkg-flags pass is pushed** (2026-12-09, 20 repos, remote HEADs checked): aunit, parse_args,
+  gnatsymbolize, adaogg, vulkada, adacurses, sdlada, kazakov_simple_components, ada-web-server, polyorb, and stack
+  06.0, 15.5, 16.0, 17.0, 18.0, 19.0, 20.0, 25.0, 26.0 and 26.5. It includes the -O2 regression fix for langkit, gpr2
+  and gnatcoll-bindings (section 3). Diff: `ada-2026/PKGBUILD-flags-pass-2026-12-09.diff`. Every package now gets
+  makepkg's flags.
+- **Uncommitted, awaiting adoption:** python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`, a new clone) drops
+  the `e3/py.typed` that python-e3-core owns. The user is adopting the orphaned package; push only after they
+  confirm and approve.
+- `core/spark2014-broken` is the user's work in progress and stays uncommitted. Also
   leave alone `core/gnatcoverage-broken`, `30.0-gnatstudio-appimage-orig`, and the empty
   `core/gnatstudio-stack/python-e3-testsuite-less_e3_core_py_typed_conflict/` (the user's, from June 2026).
 - **Pushed on 2026-12-09:** 57 commits, every one verified in a clean chroot, with remote HEADs checked.
@@ -40,8 +48,10 @@ at the start of its Tier 3 section says what is done and what is open.
 - **Host:** upgraded on 2026-12-08 and running linux-lts 6.18.67.
   - ZFS 2.4.4 supports kernels up to 7.2 only, so don't boot mainline 7.3 until zfs-dkms is newer: `/eden` is on ZFS.
   - `openssl-3` must stay explicitly installed, because zfs-utils needs `libcrypto.so.3`.
-- **The test harness** (`/eden/os/arch/install/clean-chroot-test`) was deleted at the end of the session. Rebuild it
-  from `CLAUDE.md` and section 6.
+- **The test harness** (`/eden/os/arch/install/clean-chroot-test`) was rebuilt on 2026-12-09 and holds the whole
+  stack in `[ada-local]`. Its scripts: `run.sh <pkg dirs> [-- makepkg args]` (env `COPY=`, `NOREPO=1`, `INSTALL=`),
+  `verify.sh <pkgs>` (file list against the host, leak grep) and `flagcheck.sh <pkg>` (`.ali` flags and -O sequences,
+  slim LTO, BIND_NOW). Delete it when asked (CLAUDE.md).
 
 ## 3. Decisions made
 
@@ -56,11 +66,17 @@ at the start of its Tier 3 section says what is done and what is open.
   markup (`<description>`, `# headings`) as literal text. On 2026-12-09 they chose to stop building it too, and to
   remove its Help menu entry.
 - **makepkg flags:**
-  - Keep upstream's `-O3`/`-Ofast`. Strip `-O2` only where the flags come after upstream's own: markdown, adasat.
+  - Keep upstream's `-O3`/`-Ofast`. Strip `-O2` wherever the flags come after upstream's own level. langkit 27.0w-5,
+    gpr2 27.0w-3 and gnatcoll-bindings 27.0w-4 (gnatcoll-omp) didn't, and had dropped to -O2; the pass fixes them.
+    Audit installed `.ali` files for an `A -O3`/`-Ofast` followed by `A -O2`.
   - Use `!lto` where static libraries are installed. adasat keeps its fat LTO objects instead.
   - ahven keeps LTO. It only ships a shared library, and its tests pass.
 - **gnatcoll-db 07–12:** only gnatcoll-postgres compiles C, so the other five are unchanged.
-- **Deferred:** the remaining ~16 packages that ignore makepkg's flags. They are listed in the review.
+- **RUNPATH:** won't fix (see section 5).
+- **namcap "gcc-ada detected and not included"** (~30 packages): add `gcc-ada`, not glibc or libgcc, only when a
+  package is bumped for another reason. Leave it out where namcap says it isn't needed (gpr2tools links GNAT
+  statically); Ada static-library packages do need it, for their `.ali` files.
+- **python-e3-testsuite:** the user adopts it and ships the py.typed fix.
 - **Earlier decisions:**
   - ada-web-server stays at 25.2.0 with `openssl-4.patch`.
   - polyorb is built `--without-openssl`.
@@ -82,14 +98,15 @@ at the start of its Tier 3 section says what is done and what is open.
 
 Nothing is failing. Open, in rough priority order:
 
-- **makepkg flags, the remaining packages:** see the review's status table.
-- **RUNPATH:** `/usr/lib/gcc/.../adalib:/usr/lib64` is set on libraries and tools built without gprbuild's `-R`.
-  namcap calls it an "Insecure RUNPATH". The fix is to pass `-R`. This is low risk on Arch.
-- **python-e3 conflict:** python-e3-testsuite 27.3-2 and python-e3-core 22.10.0-3 both ship
-  `site-packages/e3/py.typed`. So alire's checkdepends can't be installed, and alire only builds with `--nocheck`.
-  Drafting an AUR comment to the python-e3-testsuite maintainer was offered, but not requested.
-- **namcap's "Dependency gcc-ada detected and not included":** seen on gnatcoll-sql and gnatcoll-postgres. It was
-  already there and hasn't been looked into.
+- **RUNPATH:** namcap's "Insecure RUNPATH '/usr/lib64'" is harmless, since `/usr/lib64` is a symlink to `/usr/lib`.
+  Don't pass gprbuild `-R` to silence it: the RUNPATHs also hold the `/usr/lib/<lib>.relocatable` directories, and
+  some libraries are only found through them.
+- **python-e3:** python-e3-testsuite 27.3-2 and python-e3-core 22.10.0-3 (both orphaned) both ship
+  `site-packages/e3/py.typed`, so alire's checkdepends can't be installed. The testsuite fix is ready (section 2).
+  python-e3-core also lacks four runtime dependencies that upstream requires (`python-packaging`,
+  `python-resolvelib`, `python-requests-cache`, `python-setuptools`), so `import e3.testsuite` fails on a clean
+  system. With both fixed, alire's full testsuite passes in the chroot (313 pass, 8 skip). See
+  `ada-2026/python-e3-testsuite-conflict-note.md`.
 - **For the user to pass on:**
   - `ada-2026/ALS-note-for-tfl5034.md`: ALS's `lsp_client_glib` is built in dev mode.
   - `ada-2026/gnatcoll-bindings-upstream-issue-draft.md`: the refcount bug, which is still in AdaCore's master.
@@ -104,7 +121,7 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
   `[ada-local]` / `SigLevel = Optional TrustAll` / `Server = file://<test>/repo/$repo/os/$arch`.
 - **AUR dependencies:** build these in the chroot first and add them to the local repo.
   - `python-funcy`, for gnatstudio: `makechrootpkg ... -- --nocheck`.
-  - `alire`, for inotify-ada: also with `--nocheck`, because of the e3 conflict.
+  - `alire`, for inotify-ada: also with `--nocheck`, until both e3 packages are fixed (section 5).
 - **Stack build order:** `core/gnatstudio-stack/[0-1][0-9].[0-9]-*`, then `2[0-8].[0-9]-*`. The glob must exclude
   29 and 30. Stack tarballs come from
   `/eden/os/arch/install/archlinux-gnatstudio-support/gnatstudio-sources-2026/`.
@@ -120,16 +137,20 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
   - `readelf -d` should show `BIND_NOW`.
   - For C, GCC doesn't record `-W` options in the debug info, so look at the compile line with `gprbuild -v`.
 - **Every `makechrootpkg -c` resets the `chroot/<user>` working copy**, so manual experiments under it disappear.
-  Package them as test PKGBUILDs instead.
+  Package them as test PKGBUILDs instead. `makechrootpkg -l <name>` uses another working copy, so independent
+  builds can run in parallel (run.sh's `COPY=`); don't `repo-add` from two runs at once.
+- **AWS HTTPS test:** AWS 25 defaults to `Exchange_Certificate := True`, so its server demands a client
+  certificate. A test server needs `AWS.Config.Set.Exchange_Certificate (Cfg, False)`, a combined key+cert PEM for
+  `Server_Certificate`/`Server_Key`, and a client `Net.SSL.Config` with `Check_Certificate => False`
+  (`clean-chroot-test/tests/runtime-smoke`).
 
 ## 7. Next steps
 
-1. **The user passes on the two drafts** in section 5. Optionally, an AUR comment about the e3 conflict.
-2. **makepkg flags for the remaining packages.** Each needs its own look at its build system: find where
-   `ADAFLAGS` or `-cargs` lands relative to upstream's `-O` level, and add `!lto` if it installs `.a` or `.o` files.
-3. **Pass `-R` to gprbuild** where RUNPATH is set.
-4. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
-5. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
+1. **python-e3:** once the user has adopted python-e3-testsuite, push 27.3-3. Ask whether to adopt python-e3-core
+   too, for its missing dependencies; then alire's checks, and alire and inotify-ada in all-ada, can come back.
+2. **The user passes on the two drafts** in section 5.
+3. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
+4. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
 
 ## 8. Gotchas
 
@@ -140,3 +161,8 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
   asks for the password with getpass and posts only after confirmation. Never handle the AUR password in chat.
 - gprinstall only warns when an `Artifacts` path doesn't exist, and some upstream gpr files compute switches they
   then don't use (`spawn.gpr` ignores `ADAFLAGS`). Check that flags really arrived; don't infer it.
+- gprbuild rejects compiler switches (`-march`, `-pipe`, `-Wp,...`) on its command line outside `-cargs`. So
+  `gnatmake -P` does too, and adacurses' configure, which runs `gnatmake $ADAFLAGS -P`, then silently falls back to a
+  build without `.ali` files. Pass flags through a make variable on the gprbuild line instead.
+- Bash reads a running script from its file offset. Don't edit a script that is running; write a new file and
+  `mv` it into place.
