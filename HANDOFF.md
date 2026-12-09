@@ -17,9 +17,15 @@ at the start of its Tier 3 section says what is done and what is open.
   06.0, 15.5, 16.0, 17.0, 18.0, 19.0, 20.0, 25.0, 26.0 and 26.5. It includes the -O2 regression fix for langkit, gpr2
   and gnatcoll-bindings (section 3). Diff: `ada-2026/PKGBUILD-flags-pass-2026-12-09.diff`. Every package now gets
   makepkg's flags.
-- **Doc-build fixes pushed** (2026-12-09): gpr2 27.0w-5 fixes the GPRbuild guide's raw `:smap:` text (an upstream
-  typo for `:samp:`), and gpr2, templates_parser, gnatdoc and ahven print the end of their doc logs if a doc build
-  fails (no pkgrel bump for the last three).
+- **Doc-build fixes pushed** (2026-12-09). Every package whose doc build logs to files (gpr2, templates_parser,
+  gnatdoc, ahven, gprbuild, aunit, gnatcoll-core, gnatcoll-sql, polyorb, ada-web-server) now prints the end of those
+  logs if the doc build fails. Fixes for raw markup in the shipped guides:
+  - gpr2 27.0w-5: `:smap:` → `:samp:` (upstream typo, gone from upstream's reworked docs).
+  - polyorb 26.2-7: enables `sphinxcontrib.bibtex` (new makedepend `python-sphinxcontrib-bibtex`), which upstream
+    had disabled, and fixes the RT-CORBA chapter's include path.
+  - ada-web-server 25.2.0-8: `|CLOSE_ONE_EXEC|` → `|CLOSE_ON_EXEC|` (upstream typo, still in AWS master).
+- **check() batch 1 pushed** (2026-12-09): aunit, parse_args and sdlada (ahven already had one). The survey of all
+  upstream test suites, ranked, is `ada-2026/check-survey-2026-12-09.md`.
 - **Uncommitted, awaiting adoption** (both orphaned; adoption requests filed 2026-12-09 with
   `ssh aur@aur.archlinux.org adopt <pkg>`, which a Package Maintainer must grant):
   - python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`) drops the `e3/py.typed` that python-e3-core owns.
@@ -156,8 +162,9 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 
 1. **python-e3:** once the adoptions are granted, push both e3 packages. Then ask whether alire and inotify-ada go
    back into all-ada, and whether alire (tfl5034's) needs a note.
-2. **check() functions:** only ahven has one. Survey which packages have offline, reasonably fast upstream tests
-   (many AdaCore testsuites need python-e3-testsuite), then add them in batches.
+2. **check() batch 2**, after the e3 packages are pushed (a python-e3-testsuite checkdepend breaks `makepkg -s` until
+   then): gnatformat, gnatcoll-bindings, prettier-ada, adasat, libadalang-tools, templates_parser, gnatdoc,
+   lal-refactor. See `ada-2026/check-survey-2026-12-09.md` for the commands and pitfalls.
 3. **The user passes on the two drafts** in section 5.
 4. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
 5. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
@@ -174,5 +181,8 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 - gprbuild rejects compiler switches (`-march`, `-pipe`, `-Wp,...`) on its command line outside `-cargs`. So
   `gnatmake -P` does too, and adacurses' configure, which runs `gnatmake $ADAFLAGS -P`, then silently falls back to a
   build without `.ali` files. Pass flags through a make variable on the gprbuild line instead.
+- In check(), pass build()'s exact flags and scenario variables, or gprbuild recompiles the build-tree library and
+  package() ships those objects. To prove it didn't, wrap build() and package() in a test copy and list library files
+  newer than the end of build(). AUnit's plain `Test_Runner` exits 0 on failure; grep its summary.
 - Bash reads a running script from its file offset. Don't edit a script that is running; write a new file and
   `mv` it into place.
