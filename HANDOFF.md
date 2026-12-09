@@ -26,6 +26,9 @@ at the start of its Tier 3 section says what is done and what is open.
   - ada-web-server 25.2.0-8: `|CLOSE_ONE_EXEC|` → `|CLOSE_ON_EXEC|` (upstream typo, still in AWS master).
 - **check() batch 1 pushed** (2026-12-09): aunit, parse_args, sdlada and ada_spawn (ahven already had one). The
   survey of all upstream test suites, ranked, is `ada-2026/check-survey-2026-12-09.md`.
+- **check() batch 3 pushed** (2026-12-09, remote HEADs checked): xdiff-ada, inotify-ada, ini_file_manager and
+  kazakov_simple_components (58 of its tests). Two kazakov tests fail upstream and are left out
+  (test_generic_maps, test_single_file_persistence); possibly worth reporting to Dmitry Kazakov.
 - **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
   chroot with the local fixed e3 packages. gnatformat, adasat, libadalang-tools and gnatdoc only gain check(). The
   other four also change their packages, three for bugs the tests found and one for the library audit below:
