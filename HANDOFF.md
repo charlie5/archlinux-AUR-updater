@@ -32,6 +32,12 @@ at the start of its Tier 3 section says what is done and what is open.
   upstream bugs (a use-after-free in Generic_Discrete_Map, and Persistent.Single_File.Create never opening its file).
   Both are patched, and check() runs 60 tests. The report for Dmitry Kazakov, unsent, is
   `ada-2026/kazakov-upstream-report-draft.md`; drop the patches when a release fixes them.
+- **sphinxcontrib-adadomain 26.1-3 pushed** (2026-12-09, 938d358): its new check() found that the extension
+  aborted Sphinx on every Ada declaration with Docutils 0.23, and on subprograms without libadalang (upstream
+  #10). Both are patched; libadalang stays optional (the user's choice). Drafts for upstream:
+  `ada-2026/adadomain-upstream-issue-draft.md`. Upstream's release/27.0 adds features but has both bugs.
+- **Harness:** the chroot build copies were deleted on 2026-12-09 (48 GB); `root`, the local repo and the
+  staged packages remain, so batch 2 can be re-verified from `tests/check-*`.
 - **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
   chroot with the local fixed e3 packages. gnatformat, adasat, libadalang-tools and gnatdoc only gain check(). The
   other four also change their packages, three for bugs the tests found and one for the library audit below:
