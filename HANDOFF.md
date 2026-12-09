@@ -17,9 +17,17 @@ at the start of its Tier 3 section says what is done and what is open.
   06.0, 15.5, 16.0, 17.0, 18.0, 19.0, 20.0, 25.0, 26.0 and 26.5. It includes the -O2 regression fix for langkit, gpr2
   and gnatcoll-bindings (section 3). Diff: `ada-2026/PKGBUILD-flags-pass-2026-12-09.diff`. Every package now gets
   makepkg's flags.
-- **Uncommitted, awaiting adoption:** python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`, a new clone) drops
-  the `e3/py.typed` that python-e3-core owns. The user is adopting the orphaned package; push only after they
-  confirm and approve.
+- **Doc-build fixes pushed** (2026-12-09): gpr2 27.0w-5 fixes the GPRbuild guide's raw `:smap:` text (an upstream
+  typo for `:samp:`), and gpr2, templates_parser, gnatdoc and ahven print the end of their doc logs if a doc build
+  fails (no pkgrel bump for the last three).
+- **Uncommitted, awaiting adoption** (both orphaned; adoption requests filed 2026-12-09 with
+  `ssh aur@aur.archlinux.org adopt <pkg>`, which a Package Maintainer must grant):
+  - python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`) drops the `e3/py.typed` that python-e3-core owns.
+  - python-e3-core 22.10.0-4 (`ada-2026/python-e3-core`) adds `python-packaging`, `python-requests-cache` and
+    `python-resolvelib` to depends.
+
+  Both are chroot-verified: with them, alire builds from its unmodified PKGBUILD with checks (313 pass, 8 skip).
+  Before pushing, check that the AUR RPC shows charlie5 as Maintainer, and get the user's approval.
 - `core/spark2014-broken` is the user's work in progress and stays uncommitted. Also
   leave alone `core/gnatcoverage-broken`, `30.0-gnatstudio-appimage-orig`, and the empty
   `core/gnatstudio-stack/python-e3-testsuite-less_e3_core_py_typed_conflict/` (the user's, from June 2026).
@@ -146,11 +154,13 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 
 ## 7. Next steps
 
-1. **python-e3:** once the user has adopted python-e3-testsuite, push 27.3-3. Ask whether to adopt python-e3-core
-   too, for its missing dependencies; then alire's checks, and alire and inotify-ada in all-ada, can come back.
-2. **The user passes on the two drafts** in section 5.
-3. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
-4. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
+1. **python-e3:** once the adoptions are granted, push both e3 packages. Then ask whether alire and inotify-ada go
+   back into all-ada, and whether alire (tfl5034's) needs a note.
+2. **check() functions:** only ahven has one. Survey which packages have offline, reasonably fast upstream tests
+   (many AdaCore testsuites need python-e3-testsuite), then add them in batches.
+3. **The user passes on the two drafts** in section 5.
+4. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
+5. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
 
 ## 8. Gotchas
 
