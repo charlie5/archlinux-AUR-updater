@@ -60,8 +60,10 @@ at the start of its Tier 3 section says what is done and what is open.
   The test copies are in `clean-chroot-test/tests/check-*`. At commit time, `git add` the two new patches by name.
 - **Library completeness audit done** (2026-12-09): `ada-2026/audit-ada-libs.py` over all 58 packages. Only the
   templates_parser and gnatcoll-python findings above are real. See the review file's status table.
-- **Uncommitted, awaiting adoption** (both orphaned; adoption requests filed 2026-12-09 with
-  `ssh aur@aur.archlinux.org adopt <pkg>`, which a Package Maintainer must grant):
+- **Uncommitted, awaiting adoption** (both orphaned). The 2026-12-09 requests, filed with
+  `ssh aur@aur.archlinux.org adopt <pkg>` and so without a reason, were rejected (staff now vet every adoption
+  against malware). They must be refiled from each package's web page (Submit Request, Adoption) with a reason;
+  the reasons are in `ada-2026/e3-adoption-request-reasons.md`.
   - python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`) drops the `e3/py.typed` that python-e3-core owns.
   - python-e3-core 22.10.0-4 (`ada-2026/python-e3-core`) adds `python-packaging`, `python-requests-cache` and
     `python-resolvelib` to depends.
