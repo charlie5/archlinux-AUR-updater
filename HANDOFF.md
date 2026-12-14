@@ -44,9 +44,11 @@ at the start of its Tier 3 section says what is done and what is open.
   polyorb's fork is already release/27.0 plus the user's commits (pkgver still says 26.2).
 - **Harness:** the chroot build copies were deleted on 2026-12-09 (48 GB); `root`, the local repo and the
   staged packages remain, so batch 2 can be re-verified from `tests/check-*`.
-- **check() batch 2 is uncommitted and waits for the e3 adoptions** (the user's choice, 2026-12-09). All 8 pass in the
-  chroot with the local fixed e3 packages. gnatformat, adasat, libadalang-tools and gnatdoc only gain check(). The
-  other four also change their packages, three for bugs the tests found and one for the library audit below:
+- **check() batch 2 pushed** (2026-12-14, after the e3 packages; re-verified in the chroot that day, remote HEADs
+  checked): gnatcoll-bindings f42d201, adasat eb25e32, prettier-ada 748dc9d, templates_parser 0954353, gnatdoc
+  9a9af6f, gnatformat fcf9f9c, libadalang-tools b1ae6b4, lal-refactor 6cfb139. gnatformat, adasat, libadalang-tools
+  and gnatdoc only gain check(). The other four also change their packages, three for bugs the tests found and one
+  for the library audit below:
   - prettier-ada 27.0w-4: backports upstream ff02f3fa (freed memory in JSON label/separator texts) as the new file
     `fix-json-label-and-separator-texts.patch`.
   - templates_parser 27.0w-4: the static `libtemplates_parser.a` lacked `templates_parser-xml.o`. Upstream's docs
@@ -57,19 +59,15 @@ at the start of its Tier 3 section says what is done and what is open.
   - gnatcoll-bindings 27.0w-6: gnatcoll-python no longer ships an unused 11 MB copy of Python's `libpython3.14.a`,
     found by the library audit below.
 
-  The test copies are in `clean-chroot-test/tests/check-*`. At commit time, `git add` the two new patches by name.
 - **Library completeness audit done** (2026-12-09): `ada-2026/audit-ada-libs.py` over all 58 packages. Only the
   templates_parser and gnatcoll-python findings above are real. See the review file's status table.
-- **Uncommitted, awaiting adoption** (both orphaned). The 2026-12-09 requests, filed with
-  `ssh aur@aur.archlinux.org adopt <pkg>` and so without a reason, were rejected (staff now vet every adoption
-  against malware). They must be refiled from each package's web page (Submit Request, Adoption) with a reason;
-  the reasons are in `ada-2026/e3-adoption-request-reasons.md`.
-  - python-e3-testsuite 27.3-3 (`ada-2026/python-e3-testsuite`) drops the `e3/py.typed` that python-e3-core owns.
-  - python-e3-core 22.10.0-4 (`ada-2026/python-e3-core`) adds `python-packaging`, `python-requests-cache` and
-    `python-resolvelib` to depends.
+- **python-e3 adopted and pushed** (2026-12-14). The first adoption requests (`ssh ... adopt`, no reason) were
+  rejected: AUR staff now vet every adoption, so file them from the web page with a reason
+  (`ada-2026/e3-adoption-request-reasons.md`). The refiled ones were granted.
+  - python-e3-core 22.10.0-4 (ba977bc): adds `python-packaging`, `python-requests-cache` and `python-resolvelib`.
+  - python-e3-testsuite 27.3-3 (a75801d): drops the `e3/py.typed` that python-e3-core owns.
 
-  Both are chroot-verified: with them, alire builds from its unmodified PKGBUILD with checks (313 pass, 8 skip).
-  Before pushing, check that the AUR RPC shows charlie5 as Maintainer, and get the user's approval.
+  Verified in the chroot: alire's unmodified AUR PKGBUILD builds with checks against them (313 pass, 8 skip, 0 fail).
 - `core/spark2014-broken` is the user's work in progress and stays uncommitted. Also
   leave alone `core/gnatcoverage-broken`, `30.0-gnatstudio-appimage-orig`, and the empty
   `core/gnatstudio-stack/python-e3-testsuite-less_e3_core_py_typed_conflict/` (the user's, from June 2026).
@@ -109,7 +107,7 @@ at the start of its Tier 3 section says what is done and what is open.
   - gnatstudio-appimage stays as it is.
   - `arch=(x86_64)` everywhere, except `any` for arch-independent packages and `(x86_64 aarch64)` for gnatstudio-bin.
     Arch Linux ARM has no gcc-ada.
-  - all-ada keeps alire and inotify-ada commented out, because of the e3 conflict (section 5).
+  - all-ada includes alire and inotify-ada again (3.0-3, 5744747, 2026-12-14), now that the e3 conflict is fixed.
 - **GNAT Studio plug-ins:** fix the doc menus and drop AWS's plug-ins. aws.py is Python 2, its tools aren't built,
   and its paths are wrong.
 - **gtkada reference manual:** the user had stopped installing it on 2026-06-05, because gnatdoc 27 shows GtkAda's
@@ -151,12 +149,6 @@ Nothing is failing. Open, in rough priority order:
 - **RUNPATH:** namcap's "Insecure RUNPATH '/usr/lib64'" is harmless, since `/usr/lib64` is a symlink to `/usr/lib`.
   Don't pass gprbuild `-R` to silence it: the RUNPATHs also hold the `/usr/lib/<lib>.relocatable` directories, and
   some libraries are only found through them.
-- **python-e3:** python-e3-testsuite 27.3-2 and python-e3-core 22.10.0-3 (both orphaned) both ship
-  `site-packages/e3/py.typed`, so alire's checkdepends can't be installed. The testsuite fix is ready (section 2).
-  python-e3-core also lacks four runtime dependencies that upstream requires (`python-packaging`,
-  `python-resolvelib`, `python-requests-cache`, `python-setuptools`), so `import e3.testsuite` fails on a clean
-  system. With both fixed, alire's full testsuite passes in the chroot (313 pass, 8 skip). See
-  `ada-2026/python-e3-testsuite-conflict-note.md`.
 - **For the user to pass on:**
   - `ada-2026/ALS-note-for-tfl5034.md`: ALS's `lsp_client_glib` is built in dev mode.
   - `ada-2026/gnatcoll-bindings-upstream-issue-draft.md`: the refcount bug, which is still in AdaCore's master.
@@ -173,7 +165,7 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
   `[ada-local]` / `SigLevel = Optional TrustAll` / `Server = file://<test>/repo/$repo/os/$arch`.
 - **AUR dependencies:** build these in the chroot first and add them to the local repo.
   - `python-funcy`, for gnatstudio: `makechrootpkg ... -- --nocheck`.
-  - `alire`, for inotify-ada: also with `--nocheck`, until both e3 packages are fixed (section 5).
+  - `alire`, for inotify-ada. Its checks now work, with python-e3-core and python-e3-testsuite from the AUR.
 - **Stack build order:** `core/gnatstudio-stack/[0-1][0-9].[0-9]-*`, then `2[0-8].[0-9]-*`. The glob must exclude
   29 and 30. Stack tarballs come from
   `/eden/os/arch/install/archlinux-gnatstudio-support/gnatstudio-sources-2026/`.
@@ -198,14 +190,11 @@ Follow `CLAUDE.md` ("Verifying in a clean chroot"). Specifics from the last runs
 
 ## 7. Next steps
 
-1. **python-e3:** once the adoptions are granted, push both e3 packages. Then ask whether alire and inotify-ada go
-   back into all-ada, and whether alire (tfl5034's) needs a note.
-2. **check() batch 2** (section 2), after the e3 packages are pushed, because a python-e3-testsuite checkdepend
-   breaks `makepkg -s` until then. Re-verify, show the user, and push with approval. See
-   `ada-2026/check-survey-2026-12-09.md` for the commands and pitfalls.
-3. **The user passes on the drafts** in section 5.
-4. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
-5. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
+1. **The user passes on the drafts** in section 5.
+2. **Optional:** port PolyORB's SSL to OpenSSL 4 in the fork, then drop `--without-openssl`.
+3. **At each package's next version bump:** the deferred cosmetic and tarball-naming items.
+4. **Next upstream-update sweep** (due around 2026-12-21): compare GitHub releases, and list AdaCore's
+   `release/NN.N` branches as well as `NN.N` ones.
 
 ## 8. Gotchas
 
